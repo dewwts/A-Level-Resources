@@ -1,0 +1,242 @@
+% ข้อ 1 ถึง 15 (source pages 2 to 10 of references/alevel-math1-2569.pdf)
+
+% Choice graphs for ข้อ 12: circle |z - (cx + cy i)| = 4 (dashed, not included)
+% cut by the dashed line x = 2 (#3 = v) or y = 2 (#3 = h); shaded part is drawn
+% exactly as in the source picture. One grid square = 1 unit.
+\newcommand\pmqtwelve[3]{%
+  \begin{tikzpicture}[scale=0.3, baseline=(current bounding box.north)]
+    \pgfmathsetmacro\xa{#1-4.6}\pgfmathsetmacro\xb{#1+4.6}%
+    \pgfmathsetmacro\ya{#2-4.6}\pgfmathsetmacro\yb{#2+4.6}%
+    \draw[gray!35, very thin, step=1] (\xa,\ya) grid (\xb,\yb);
+    \begin{scope}
+      \clip (#1,#2) circle (4);
+      \ifx v#3
+        \fill[pmblue!15] (\xa,\ya) rectangle (2,\yb);
+      \else
+        \fill[pmblue!15] (\xa,\ya) rectangle (\xb,2);
+      \fi
+    \end{scope}
+    \draw[pmblue, dashed, thick] (#1,#2) circle (4);
+    \ifx v#3
+      \draw[pmblue, dashed, thick] (2,\ya) -- (2,\yb);
+      \node[font=\scriptsize, anchor=north west, inner sep=1pt] at (2,0) {$2$};
+    \else
+      \draw[pmblue, dashed, thick] (\xa,2) -- (\xb,2);
+      \node[font=\scriptsize, anchor=south east, inner sep=1pt] at (0,2) {$2$};
+    \fi
+    \draw[-{Stealth[length=3pt]}] (\xa,0) -- (\xb+0.6,0) node[right, font=\scriptsize] {$X$};
+    \draw[-{Stealth[length=3pt]}] (0,\ya) -- (0,\yb+0.6) node[above, font=\scriptsize] {$Y$};
+    \node[font=\scriptsize, anchor=north east, inner sep=1pt] at (0,0) {$O$};
+    \fill[pmblue] (#1,#2) circle (3pt);
+    \ifnum#2>0
+      \node[font=\scriptsize, above, inner sep=2pt] at (#1,#2) {$(#1,#2)$};
+    \else
+      \node[font=\scriptsize, below right, inner sep=1pt] at (#1,#2) {$(#1,#2)$};
+    \fi
+  \end{tikzpicture}%
+}
+
+\section*{ตอนที่ 1 ข้อสอบปรนัย 5 ตัวเลือก แบบเลือก 1 คำตอบที่ถูกต้องเพียงคำตอบเดียว
+  จำนวน 25 ข้อ (ข้อที่ 1 ถึง 25) ข้อละ 3 คะแนน รวม 75 คะแนน}
+
+\begin{mcq}
+  ลูเน่วิ่งที่สวนสาธารณะเป็นประจำและมักจะวัดอัตราการวิ่งของตัวเอง โดยอ้างอิงจากระยะเวลาที่ใช้ในการ
+  วิ่ง 1 กิโลเมตร โดยปกติลูเน่จะวิ่งเป็นเวลา 60 นาที ด้วยอัตราเร็วคงที่ $x$ นาทีต่อกิโลเมตร อยู่มาวันหนึ่ง
+  อากาศร้อนมากกว่าปกติ ลูเน่จึงเปลี่ยนไปวิ่งด้วยอัตราเร็วคงที่ $x + 2$ นาทีต่อกิโลเมตร พบว่าในระยะเวลา
+  60 นาที ลูเน่วิ่งได้ระยะทางลดลง 2.5 กิโลเมตร จากที่เคยวิ่งได้ประจำ
+
+  ในสถานการณ์ดังกล่าวที่อากาศร้อนมากกว่าปกติ หากลูเน่ต้องการวิ่งให้ได้ระยะเท่ากับที่เคยวิ่งได้เป็นประจำ
+  จะต้องใช้เวลาเพิ่มกี่นาที
+  \choice{$12$}
+  \choice{$15$}
+  \choice{$20$}
+  \choice{$25$}
+  \choice{$30$}
+\end{mcq}
+\vfill
+
+\begin{mcq}
+  โรงเรียนแห่งหนึ่ง มีนักเรียน 50 คน และมีชมรม 3 ชมรม ได้แก่ ชมรมคณิตศาสตร์ ชมรมหมากกระดาน
+  และชมรมกรีฑา นักเรียนแต่ละคนสามารถอยู่กี่ชมรมก็ได้ หากทราบว่าชมรมคณิตศาสตร์มีสมาชิก 30 คน
+  ชมรมหมากกระดานมีสมาชิก 10 คน ชมรมกรีฑามีสมาชิก 20 คน โดยมี 5 คนอยู่ชมรมหมากกระดานแต่ไม่อยู่
+  ชมรมคณิตศาสตร์ มี 10 คนอยู่ชมรมกรีฑาแต่ไม่อยู่ชมรมคณิตศาสตร์ มี 6 คนอยู่ชมรมหมากกระดานแต่ไม่
+  อยู่ในชมรมกรีฑา และมีนักเรียน 9 คนที่ไม่ได้อยู่ในชมรมใดเลย จงหาจำนวนนักเรียนที่อยู่ทั้ง 3 ชมรม
+  \choice{$0$}
+  \choice{$1$}
+  \choice{$2$}
+  \choice{$3$}
+  \choice{$4$}
+\end{mcq}
+\vfill
+
+\begin{mcq}[cols=1]
+  กำหนดให้ $p, q$ และ $r$ เป็นประพจน์ ในการอ้างเหตุผลที่กำหนดเหตุดังต่อไปนี้
+
+  \begin{tabular}{@{}ll@{}}
+    เหตุ & 1) $p \vee {\sim}q$ \\
+         & 2) $r \to (p \vee q)$ \\
+         & 3) $p \to (q \vee r)$
+  \end{tabular}
+
+  ข้อใดเป็นเหตุที่ทำให้การอ้างเหตุผลดังกล่าวไม่สมเหตุสมผล
+  \choice{ผล $q \to p$}
+  \choice{ผล $r \to p$}
+  \choice{ผล ${\sim}r \to (p \to q)$}
+  \choice{ผล $(q \vee r) \to p$}
+  \choice{ผล $(p \vee r) \to {\sim}q$}
+\end{mcq}
+\vfill
+
+\clearpage
+
+\begin{mcq}[cols=1]
+  ให้ $f$ เป็นฟังก์ชันที่กำหนด โดย $f(x) = \sqrt{x^2 - 2x + 2}$
+  ข้อใดถูกต้องเกี่ยวกับโดเมนและเรนจ์ของ $f$
+  \choice{โดเมนคือ $\{x \in R \mid x \geq 1\}$ และเรนจ์คือ $\{y \in R \mid y \geq 0\}$}
+  \choice{โดเมนคือ $R$ และเรนจ์คือ $\{y \in R \mid y \geq 0\}$}
+  \choice{โดเมนคือ $\{x \in R \mid x \geq 0\}$ และเรนจ์คือ $\{y \in R \mid y > 0\}$}
+  \choice{โดเมนคือ $\{x \in R \mid x \geq 1\}$ และเรนจ์คือ $\{y \in R \mid y \geq 1\}$}
+  \choice{โดเมนคือ $R$ และเรนจ์คือ $\{y \in R \mid y \geq 1\}$}
+\end{mcq}
+\vfill
+
+\begin{mcq}
+  ให้ $f$ และ $g$ เป็นฟังก์ชันที่มีกราฟดังรูป
+  \pmimage[width=0.55\linewidth]{2569/q005}
+  ถ้า $a$ และ $b$ เป็นจำนวนเต็มที่ทำให้
+  $g(x) = f(x + a) + b$ สำหรับทุก $x \in D$
+  แล้วข้อใดเป็นค่าของ $2a + 3b$
+  \choice{$-13$}
+  \choice{$-5$}
+  \choice{$0$}
+  \choice{$5$}
+  \choice{$13$}
+\end{mcq}
+\vfill
+
+\begin{mcq}
+  ร้านขนมแห่งหนึ่งสังเกตว่า ปริมาณขนมที่ขายได้ในแต่ละวันขึ้นกับราคาของขนม หากขนมราคา 20 บาท จะ
+  ขายได้ 100 ชิ้น และทุก ๆ หนึ่งบาทที่แพงขึ้น จะขายได้น้อยลง 10 ชิ้น ให้ $f$ แทนฟังก์ชันรายได้จากการขายขนม
+  ของร้านนี้ในวันที่ขายขนมในราคา $x$ บาท ต่อชิ้น จะได้ว่า $f(x)$ มีค่าเท่ากับเท่าใดต่อไปนี้
+  \choice{$f(x) = 300 - 10x$}
+  \choice{$f(x) = 6{,}000 - 200x$}
+  \choice{$f(x) = 20x + 4x^2$}
+  \choice{$f(x) = 100x - 20x^2$}
+  \choice{$f(x) = 300x - 10x^2$}
+\end{mcq}
+\vfill
+
+\clearpage
+
+\begin{mcq}
+  กำหนดให้ $S$ เป็นเซตคำตอบที่เป็นจำนวนจริงทั้งหมดของสมการ
+  \[ \frac{2^{x^2}}{100} = \frac{100}{25^x} \]
+  ข้อใดต่อไปนี้เป็นผลบวกของสมาชิกทั้งหมดของเซต $S$
+  \choice{$0$}
+  \choice{$2$}
+  \choice{$\log_2 5$}
+  \choice{$-2\log_2 5$}
+  \choice{$-5\log_5 2$}
+\end{mcq}
+\vfill
+
+\begin{mcq}
+  เซตของจำนวนจริง $x$ ทั้งหมดที่ $0 < x < 1$ และสอดคล้องกับอสมการ
+  \[ \log_x \left( 2x - \frac{3}{4} \right) > 2 \]
+  ตรงกับข้อใดต่อไปนี้
+  \choice{$\left( \dfrac{3}{8}, \dfrac{1}{2} \right)$}
+  \choice{$\left( \dfrac{3}{8}, 1 \right)$}
+  \choice{$\left( 0, \dfrac{1}{2} \right)$}
+  \choice{$\left( \dfrac{1}{2}, 1 \right)$}
+  \choice{$\left( \dfrac{3}{16}, \dfrac{3}{8} \right)$}
+\end{mcq}
+\vfill
+
+\begin{mcq}
+  ค่าของ $\sin \dfrac{17\pi}{18} + \cos \dfrac{13\pi}{18} + \sin \dfrac{7\pi}{9} - \sin \dfrac{\pi}{18}$
+  \choice{$-1$}
+  \choice{$0$}
+  \choice{$\dfrac{1}{2}$}
+  \choice{$1$}
+  \choice{$2$}
+\end{mcq}
+\vfill
+
+\clearpage
+
+\begin{mcq}
+  ถ้ามุมของรูปสามเหลี่ยมรูปหนึ่งมีอัตราส่วนของขนาดเป็น $2 : 3 : 7$ แล้วอัตราส่วนของความยาวด้านตรง
+  ข้ามมุมทั้งสามนี้มีค่าตรงกับข้อใด
+  \choice{$\sqrt{2} : 2 : \sqrt{3} + 1$}
+  \choice{$\sqrt{2} : 2 : \sqrt{5} + 1$}
+  \choice{$1 : \sqrt{2} : \sqrt{3} + 1$}
+  \choice{$1 : \sqrt{2} : \sqrt{5} - 1$}
+  \choice{$1 : \sqrt{2} : 2$}
+\end{mcq}
+\vfill
+
+\begin{mcq}
+  ให้ $A = \begin{bmatrix} 1 & 2 & 0 \\ 3 & 5 & 0 \\ 0 & 0 & 2 \end{bmatrix}$
+  และให้ $B$ เป็นเมทริกซ์ขนาด $3 \times 3$ ที่ทำให้ $AB = 2I_3$
+  เมื่อ $I_3$ เป็นเมทริกซ์เอกลักษณ์ขนาด $3 \times 3$ แล้ว $\det(B)$ มีค่าเท่ากับข้อใดต่อไปนี้
+  \choice{$0.8$}
+  \choice{$0.2$}
+  \choice{$-1$}
+  \choice{$-2$}
+  \choice{$-4$}
+\end{mcq}
+\vfill
+
+\begin{mcq}[cols=3]
+  กราฟแสดงจำนวนเชิงซ้อน $z$ ทั้งหมด ในระนาบเชิงซ้อนที่สอดคล้องกับอสมการ $Re(z) < 2$ และ
+  $|z - 3i + 1| < 4$ ตรงกับข้อใดต่อไปนี้
+  \choice{\pmqtwelve{-1}{3}{v}}
+  \choice{\pmqtwelve{-1}{3}{h}}
+  \choice{\pmqtwelve{3}{-1}{v}}
+  \choice{\pmqtwelve{3}{-1}{h}}
+  \choice{\pmqtwelve{1}{-3}{v}}
+\end{mcq}
+\vfill
+
+\clearpage
+
+\begin{mcq}[cols=1]
+  กำหนดให้ $z = \cos\left( \frac{2\pi}{5} \right) + i\sin\left( \frac{2\pi}{5} \right)$
+  พิจารณาข้อความต่อไปนี้
+  \begin{enumerate}[label={}, leftmargin=0pt]
+    \item ก) $z \cdot \bar{z} = 1$
+    \item ข) $z + \frac{1}{z}$ เป็นจำนวนจริง
+    \item ค) $z$ เป็นรากที่ 10 ของ 1
+  \end{enumerate}
+  ข้อความใดต่อไปนี้ถูกต้อง
+  \choice{มีเพียงข้อความ ก. เท่านั้นที่ถูกต้อง}
+  \choice{มีเพียงข้อความ ก. และ ข. เท่านั้นที่ถูกต้อง}
+  \choice{มีเพียงข้อความ ก. และ ค. เท่านั้นที่ถูกต้อง}
+  \choice{มีเพียงข้อความ ข. และ ค. เท่านั้นที่ถูกต้อง}
+  \choice{ข้อความ ก. ข. และ ค. ถูกต้อง}
+\end{mcq}
+\vfill
+
+\begin{mcq}
+  ข้อใดต่อไปนี้ คือผลบวกของอนุกรม
+  \[ \sum_{n=1}^{\infty} \left( \frac{1}{3} \right)^{n} \sin\left( \frac{n\pi}{2} \right) \]
+  \choice{$\dfrac{1}{4}$}
+  \choice{$\dfrac{3}{10}$}
+  \choice{$\dfrac{3}{8}$}
+  \choice{$\dfrac{3}{4}$}
+  \choice{$\dfrac{9}{10}$}
+\end{mcq}
+\vfill
+
+\begin{mcq}
+  วงกลมวงหนึ่งสัมผัสเส้นตรง $3x = 4y$ และแกน $Y$ ถ้าจุดศูนย์กลางของวงกลมอยู่ในจตุภาคที่หนึ่งและอยู่
+  บนเส้นตรง $x + y = 6$ แล้ว ความยาวของรัศมีวงกลมนี้เท่ากับเท่าใด
+  \choice{$1.5$}
+  \choice{$2$}
+  \choice{$3$}
+  \choice{$4$}
+  \choice{$12$}
+\end{mcq}
+\vfill
+
+\clearpage

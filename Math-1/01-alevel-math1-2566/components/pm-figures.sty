@@ -1,0 +1,36 @@
+% =====================================================================
+%  pm-figures.sty  —  images, tables, TikZ diagrams
+% =====================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{pm-figures}[2026/10/17 v1.0.0 Pixelmath figures and tables]
+
+\RequirePackage{graphicx}
+\graphicspath{{images/}}
+
+\RequirePackage{booktabs}
+\RequirePackage{tabularx}
+\RequirePackage{array}
+\RequirePackage{multirow}
+\RequirePackage[font=small, labelfont=bf]{caption}
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta, calc, positioning, shapes.geometric, angles, quotes}
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% \pmimage[<graphicx options>]{<file in images/>}
+%   Centred image, no caption. Default width: 60% of the line.
+\NewDocumentCommand\pmimage{O{width=0.6\linewidth} m}{%
+  \par{\centering\includegraphics[#1]{#2}\par}}
+
+% \pmfigure[<graphicx options>]{<file>}{<caption>}
+%   Numbered, captioned figure that stays exactly where it is written
+%   ([H] placement: course notes read top-to-bottom, no floating).
+\RequirePackage{float}
+\NewDocumentCommand\pmfigure{O{width=0.6\linewidth} m m}{%
+  \begin{figure}[H]
+    \centering\includegraphics[#1]{#2}%
+    \caption{#3}%
+  \end{figure}}
+
+\endinput

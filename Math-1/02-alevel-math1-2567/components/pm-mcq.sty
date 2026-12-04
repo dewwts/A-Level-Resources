@@ -1,0 +1,291 @@
+% =====================================================================
+%  pm-mcq.sty  —  multiple-choice questions, solutions, answer keys
+%
+%  \begin{problemset}[reset, key=true, keycols=7, keyrows=10]
+%    \begin{mcq}[cols=<n>]          % cols optional: auto layout by default
+%      Question text ...
+%      \choice{text or $math$}
+%      \correct\choice{the right answer}
+%      \imgchoice[2.5cm]{demo/view-1}  % image choice (file in images/)
+%      \begin{solution} ... \end{solution}   % teacher edition only
+%    \end{mcq}
+%  \end{problemset}             % answer key printed here (solutions mode)
+%
+%  Choice labels are blue circled digits 1-5. In the student edition
+%  \correct and solution are silently ignored.
+% =====================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{pm-mcq}[2026/10/17 v1.0.0 Pixelmath MCQ]
+
+\RequirePackage{tikz}
+\RequirePackage{needspace}
+
+% ----- Circled number (choice label / answer key) -------------------
+\tikzset{
+  pm circled/.style={circle, draw=pmblue, line width=0.6pt, inner sep=0pt,
+                     minimum size=1.3em, text=pmblue, font=\small\bfseries},
+  pm circled correct/.style={pm circled, fill=pmblue, text=white},
+}
+% \pmcircled[<tikz style>]{<digit>}
+\newcommand\pmcircled[2][pm circled]{%
+  \tikz[baseline=(pm@c.base)]\node[#1](pm@c){#2};}
+
+% Question counter: continuous through the document unless a
+% problemset is opened with [reset].
+\newcounter{pmquestion}
+
+\ExplSyntaxOn
+
+\bool_new:N  \l__pm_in_mcq_bool
+\bool_new:N  \l__pm_next_correct_bool
+\seq_new:N   \l__pm_choices_seq
+\int_new:N   \l__pm_correct_int
+\int_new:N   \l__pm_cols_int
+\int_new:N   \l__pm_usecols_int
+\int_new:N   \l__pm_n_int
+\dim_new:N   \l__pm_maxw_dim
+\dim_new:N   \l__pm_colw_dim
+\dim_new:N   \l__pm_labelw_dim
+\box_new:N   \l__pm_tmp_box
+\tl_new:N    \g__pm_solution_tl
+\seq_new:N   \g__pm_key_seq
+\bool_new:N  \l__pm_reset_bool
+\bool_new:N  \l__pm_key_bool
+\int_new:N   \l__pm_keycols_int
+\int_new:N   \l__pm_keyrows_int
+\int_new:N   \l__pm_block_int
+\int_new:N   \l__pm_idx_int
+
+\keys_define:nn { pm/mcq }
+  { cols .int_set:N = \l__pm_cols_int }
+
+\keys_define:nn { pm/set }
+  {
+    reset   .bool_set:N = \l__pm_reset_bool,
+    reset   .default:n  = true,
+    key     .bool_set:N = \l__pm_key_bool,
+    key     .default:n  = true,
+    keycols .int_set:N  = \l__pm_keycols_int,
+    keyrows .int_set:N  = \l__pm_keyrows_int,
+  }
+\keys_set:nn { pm/set } { key = true, keycols = 7, keyrows = 10 }
+
+\cs_new:Npn \__pm_if_solutions:TF #1#2 { \legacy_if:nTF { pm@solutions } {#1} {#2} }
+
+% ----- Choice-level commands -----------------------------------------
+\NewDocumentCommand \correct { }
+  { \bool_set_true:N \l__pm_next_correct_bool \ignorespaces }
+
+\NewDocumentCommand \choice { +m }
+  {
+    \bool_if:NF \l__pm_in_mcq_bool
+      { \msg_error:nn { pixelmath } { choice-outside-mcq } }
+    \mode_if_horizontal:T { \unskip }
+    \seq_put_right:Nn \l__pm_choices_seq {#1}
+    \bool_if:NT \l__pm_next_correct_bool
+      {
+        \int_set:Nn \l__pm_correct_int { \seq_count:N \l__pm_choices_seq }
+        \bool_set_false:N \l__pm_next_correct_bool
+      }
+    \ignorespaces
+  }
+
+\NewDocumentCommand \imgchoice { O{2.5cm} m }
+  { \choice { \includegraphics [ width = #1 ] {#2} } }
+
+\msg_new:nnn { pixelmath } { choice-outside-mcq }
+  { \token_to_str:N \choice \ must~be~used~inside~an~mcq~environment. }
+
+% ----- Solution: stored inside an mcq, printed after the choices ----
+\NewDocumentEnvironment { solution } { +b }
+  {
+    \__pm_if_solutions:TF
+      {
+        \bool_if:NTF \l__pm_in_mcq_bool
+          { \tl_gset:Nn \g__pm_solution_tl { \begin{pm@solutionbox} #1 \end{pm@solutionbox} } }
+          { \begin{pm@solutionbox} #1 \end{pm@solutionbox} }
+      }
+      { }
+  }
+  { }
+
+% ----- Choice layout ----------------------------------------------------
+% Tries all choices in one row, then ceil(n/2) columns, then one per line.
+\cs_new_protected:Npn \__pm_label:n #1
+  {
+    \__pm_if_solutions:TF
+      {
+        \int_compare:nNnTF {#1} = { \l__pm_correct_int }
+          { \pmcircled [ pm~circled~correct ] {#1} }
+          { \pmcircled {#1} }
+      }
+      { \pmcircled {#1} }
+  }
+
+\prg_new_protected_conditional:Npnn \__pm_fits:n #1 { TF }
+  {
+    \dim_compare:nNnTF
+      { \l__pm_maxw_dim + \l__pm_labelw_dim + 1em } < { \linewidth / (#1) }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+
+\cs_new_protected:Npn \__pm_typeset_choices:
+  {
+    \int_set:Nn \l__pm_n_int { \seq_count:N \l__pm_choices_seq }
+    \int_compare:nNnT { \l__pm_n_int } > { 0 }
+      {
+        \dim_set:Nn \l__pm_labelw_dim { 1.9em }
+        \dim_zero:N \l__pm_maxw_dim
+        \seq_map_inline:Nn \l__pm_choices_seq
+          {
+            \hbox_set:Nn \l__pm_tmp_box {##1}
+            \dim_set:Nn \l__pm_maxw_dim
+              { \dim_max:nn { \l__pm_maxw_dim } { \box_wd:N \l__pm_tmp_box } }
+          }
+        \int_compare:nNnTF { \l__pm_cols_int } > { 0 }
+          { \int_set_eq:NN \l__pm_usecols_int \l__pm_cols_int }
+          {
+            \__pm_fits:nTF { \l__pm_n_int }
+              { \int_set_eq:NN \l__pm_usecols_int \l__pm_n_int }
+              {
+                \__pm_fits:nTF { \int_div_truncate:nn { \l__pm_n_int + 1 } { 2 } }
+                  { \int_set:Nn \l__pm_usecols_int { \int_div_truncate:nn { \l__pm_n_int + 1 } { 2 } } }
+                  { \int_set:Nn \l__pm_usecols_int { 1 } }
+              }
+          }
+        \par \vspace { 3pt }
+        \int_compare:nNnTF { \l__pm_usecols_int } = { 1 }
+          { \__pm_choices_list: } { \__pm_choices_grid: }
+      }
+  }
+
+% Grid: label and content both \vcenter'ed so fractions/images line up.
+\cs_new_protected:Npn \__pm_choices_grid:
+  {
+    \dim_set:Nn \l__pm_colw_dim { ( \linewidth - 1pt ) / \l__pm_usecols_int }
+    \noindent
+    \seq_map_indexed_inline:Nn \l__pm_choices_seq
+      {
+        \makebox [ \l__pm_colw_dim ] [ l ]
+          {
+            $\vcenter{\hbox{\__pm_label:n {##1}}}$ \hspace{0.45em}
+            $\vcenter{\hbox{##2}}$
+          }
+        \int_compare:nNnT { \int_mod:nn {##1} { \l__pm_usecols_int } } = { 0 }
+          {
+            \int_compare:nNnT {##1} < { \l__pm_n_int }
+              { \par \vspace { 4pt } \noindent }
+          }
+      }
+    \par
+  }
+
+% One per line: long text wraps beside its label.
+\cs_new_protected:Npn \__pm_choices_list:
+  {
+    \seq_map_indexed_inline:Nn \l__pm_choices_seq
+      {
+        \noindent
+        \makebox [ \l__pm_labelw_dim ] [ l ] { \__pm_label:n {##1} }
+        \parbox [ t ] { \dim_eval:n { \linewidth - \l__pm_labelw_dim } } {##2}
+        \par \vspace { 3pt }
+      }
+  }
+
+% ----- mcq environment ----------------------------------------------
+\NewDocumentEnvironment { mcq } { O{} }
+  {
+    \keys_set:nn { pm/mcq } { cols = 0 , #1 }
+    \bool_set_true:N \l__pm_in_mcq_bool
+    \bool_set_false:N \l__pm_next_correct_bool
+    \seq_clear:N \l__pm_choices_seq
+    \int_zero:N \l__pm_correct_int
+    \tl_gclear:N \g__pm_solution_tl
+    \par \needspace { 5\baselineskip }
+    \stepcounter { pmquestion }
+    \begin{list}{}
+      {
+        \setlength \leftmargin { 2.2em }
+        \setlength \labelwidth { 2em }
+        \setlength \labelsep { 0.2em }
+        \setlength \topsep { 6pt }
+        \setlength \itemsep { 0pt }
+        \setlength \parsep { 2pt }
+        \renewcommand \makelabel [1] { ##1 \hfil }
+      }
+    \item [ \textbf { \thepmquestion . } ]
+  }
+  {
+    \unskip \par
+    \__pm_typeset_choices:
+    \tl_use:N \g__pm_solution_tl
+    \tl_gclear:N \g__pm_solution_tl
+    % record before \end{list}: the list group would discard the choice data
+    \seq_gput_right:Nx \g__pm_key_seq
+      { { \int_use:N \c@pmquestion } { \int_use:N \l__pm_correct_int } }
+    \end{list}
+  }
+
+% ----- problemset: groups questions, prints the answer key ----------
+\NewDocumentEnvironment { problemset } { O{} }
+  {
+    \keys_set:nn { pm/set } {#1}
+    \bool_if:NT \l__pm_reset_bool { \setcounter { pmquestion } { 0 } }
+    \seq_gclear:N \g__pm_key_seq
+  }
+  {
+    \__pm_if_solutions:TF
+      { \bool_if:NT \l__pm_key_bool { \__pm_answer_key: } }
+      { }
+  }
+
+\cs_new_protected:Npn \__pm_key_entry:nn #1#2
+  {
+    \textbf{#1.} \,
+    \int_compare:nNnTF {#2} = { 0 } { -- } { \pmcircled {#2} }
+  }
+
+% Column-major grid: keyrows entries per column, keycols columns per block.
+\cs_new_protected:Npn \__pm_answer_key:
+  {
+    \int_set:Nn \l__pm_n_int { \seq_count:N \g__pm_key_seq }
+    \int_compare:nNnT { \l__pm_n_int } > { 0 }
+      {
+        \par \needspace { 6\baselineskip } \vspace { 1em }
+        { \headingfont \large \color{pmblue} \pm@answerkeytitle \par }
+        \vspace { 4pt }
+        \dim_set:Nn \l__pm_colw_dim { ( \linewidth - 1pt ) / \l__pm_keycols_int }
+        \int_set:Nn \l__pm_block_int { \l__pm_keycols_int * \l__pm_keyrows_int }
+        \int_step_inline:nnnn { 0 } { \l__pm_block_int } { \l__pm_n_int - 1 }
+          {
+            \int_step_inline:nn { \l__pm_keyrows_int }
+              {
+                \int_compare:nNnT { ##1 + ####1 } < { \l__pm_n_int + 1 }
+                  {
+                    \noindent
+                    \int_step_inline:nnn { 0 } { \l__pm_keycols_int - 1 }
+                      {
+                        \int_set:Nn \l__pm_idx_int
+                          { ##1 + ########1 * \l__pm_keyrows_int + ####1 }
+                        \bool_lazy_and:nnT
+                          { \int_compare_p:nNn { \l__pm_idx_int } < { \l__pm_n_int + 1 } }
+                          { \int_compare_p:nNn { ########1 * \l__pm_keyrows_int + ####1 } < { \l__pm_block_int + 1 } }
+                          {
+                            \makebox [ \l__pm_colw_dim ] [ l ]
+                              {
+                                \exp_last_unbraced:Nx \__pm_key_entry:nn
+                                  { \seq_item:Nn \g__pm_key_seq { \l__pm_idx_int } }
+                              }
+                          }
+                      }
+                    \par \vspace { 2pt }
+                  }
+              }
+            \vspace { 8pt }
+          }
+      }
+  }
+
+\ExplSyntaxOff
+
+\endinput

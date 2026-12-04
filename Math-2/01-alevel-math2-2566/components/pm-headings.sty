@@ -1,0 +1,32 @@
+% =====================================================================
+%  pm-headings.sty  —  chapter / section / subsection styles
+%  Use the real commands (\chapter, \section, \subsection); never fake a
+%  heading with \textbf. Orphan protection is built in here.
+% =====================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{pm-headings}[2026/10/17 v1.0.0 Pixelmath headings]
+
+\RequirePackage{titlesec}
+\RequirePackage{needspace}
+
+% บทที่ N: Title   (chapters start on a new page)
+\titleformat{\chapter}[block]
+  {\headingfont\Large\color{pmblue}}
+  {\pm@chaptername~\thechapter:}{0.5em}{}
+\titleformat{name=\chapter, numberless}[block]
+  {\headingfont\Large\color{pmblue}}{}{0pt}{}
+\titlespacing*{\chapter}{0pt}{0pt}{1em}
+
+\titleformat{\section}
+  {\headingfont\large}{\thesection}{0.75em}{}
+\titlespacing*{\section}{0pt}{1.1em}{0.4em}
+
+\titleformat{\subsection}
+  {\headingfont\normalsize}{\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{0.9em}{0.3em}
+
+% Never leave a heading alone at the bottom of a page.
+\preto\section{\needspace{5\baselineskip}}
+\preto\subsection{\needspace{4\baselineskip}}
+
+\endinput

@@ -1,0 +1,40 @@
+% =====================================================================
+%  pm-boxes.sty  —  the colour box (one design, matches references/cu-ent_math_v0.pdf p.3)
+%
+%  \begin{formulabox}[<title>][<colour>] ... \end{formulabox}
+%    <title>  optional; the dark title tab is drawn only when given
+%    <colour> optional base colour (default: pmboxcolor from
+%             pixelmath-config.tex). Shades are derived from it:
+%             background <c>!6, frame <c>!50!black, tab <c>!60!black.
+%             With the default `gray` this is exactly the old design.
+%  The MCQ solution box (วิธีทำ) is the same box with a fixed title.
+% =====================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{pm-boxes}[2026/10/17 v1.0.0 Pixelmath colour box]
+
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{etoolbox}
+
+\tcbset{
+  pm formulabox/.style={
+    enhanced, breakable,
+    colback=#1!6, colframe=#1!50!black,
+    arc=3mm, boxrule=0.8pt, sharp corners=downhill,
+    left=8pt, right=8pt, top=6pt, bottom=6pt,
+    coltitle=white, fonttitle=\headingfont\small\bfseries,
+    attach boxed title to top left={yshift=-2mm, xshift=5mm},
+    boxed title style={size=small, colback=#1!60!black, arc=1.5mm, boxrule=0pt},
+  },
+}
+
+\NewTColorBox{formulabox}{O{} O{pmboxcolor}}{%
+  pm formulabox=#2,
+  code={\ifblank{#1}{}{\tcbset{title={#1}}}},
+}
+
+% Used by the `solution` environment in pm-mcq.sty
+\NewDocumentEnvironment{pm@solutionbox}{}
+  {\begin{formulabox}[\pm@solutiontitle]}
+  {\end{formulabox}}
+
+\endinput

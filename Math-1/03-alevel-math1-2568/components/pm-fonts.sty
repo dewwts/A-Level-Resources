@@ -1,0 +1,48 @@
+% =====================================================================
+%  pm-fonts.sty  —  text font, math font, Thai line breaking
+% =====================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{pm-fonts}[2026/10/17 v1.0.0 Pixelmath fonts]
+
+% Math stays in default LaTeX Computer Modern: fontspec must not touch math.
+\RequirePackage{amsmath,amssymb}
+\RequirePackage[no-math]{fontspec}
+\RequirePackage{polyglossia}
+\setdefaultlanguage{thai}
+\setotherlanguage{english}
+
+% Fonts are loaded from the document's fonts/ folder (no installation
+% needed). Applied at end of preamble so main.tex can \pmsetup{font-...}.
+\newcommand\pm@applyfonts{%
+  \edef\pm@fontopts{%
+    Path=\pm@font@path, Extension=\pm@font@ext, Script=Thai,
+    UprightFont=*-\pm@font@regular, BoldFont=*-\pm@font@bold,
+    % Thai fonts have no italic: slant the upright faces for \emph/\textit
+    ItalicFont=*-\pm@font@regular, BoldItalicFont=*-\pm@font@bold,
+    ItalicFeatures={FakeSlant=0.18}, BoldItalicFeatures={FakeSlant=0.18}}%
+  \edef\pm@headfontopts{%
+    Path=\pm@font@path, Extension=\pm@font@ext, Script=Thai,
+    UprightFont=*-\pm@font@heading, BoldFont=*-\pm@font@headingbold}%
+  \edef\pm@tmp{%
+    \noexpand\setmainfont{\pm@font@name}[\pm@fontopts]%
+    \noexpand\setsansfont{\pm@font@name}[\pm@fontopts]%
+    % polyglossia needs a Thai-capable \ttfamily too (used for file names)
+    \noexpand\setmonofont{\pm@font@name}[\pm@fontopts]%
+    \noexpand\newfontfamily\noexpand\thaifont{\pm@font@name}[\pm@fontopts]%
+    \noexpand\newfontfamily\noexpand\headingfont{\pm@font@name}[\pm@headfontopts]}%
+  \pm@tmp}
+\AtEndPreamble{\pm@applyfonts}
+
+% ----- Thai line breaking -------------------------------------------
+% ICU word segmentation finds legal break points between Thai words...
+\XeTeXlinebreaklocale "th"
+\XeTeXlinebreakskip=0pt plus 1pt minus 0.5pt
+\XeTeXlinebreakpenalty=0
+% ...and TeX's own hyphenation must be disabled, otherwise it still
+% splits Thai words mid-syllable with a trailing "-". Both are needed.
+\AtBeginDocument{%
+  \hyphenpenalty=10000 \exhyphenpenalty=10000
+  \lefthyphenmin=62 \righthyphenmin=62}
+\emergencystretch=2em
+
+\endinput

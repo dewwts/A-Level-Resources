@@ -1,0 +1,46 @@
+% =====================================================================
+%  pixelmath-config.tex  —  brand-wide configuration
+%  Change fonts, assets and colours HERE, not inside the .sty modules.
+%  Any key can also be overridden per document with \pmsetup{...}
+%  in the preamble of main.tex.
+%  Inside \pmsetup{...} do not leave blank lines (use a "%" line).
+% =====================================================================
+
+\pmsetup{
+  % --- Text font: files are <font-path><font-name>-<weight><font-extension>
+  %     To swap fonts: drop a folder into fonts/ and change these keys.
+  font-name          = IBMPlexSansThai,
+  font-path          = fonts/IBMPlexSansThai/,
+  font-extension     = .ttf,
+  font-regular       = Regular,
+  font-bold          = SemiBold,   % true Bold reads too heavy in Thai body text
+  font-heading       = Medium,
+  font-heading-bold  = Bold,
+%
+  % --- Page decoration assets
+  logo               = assets/logo.png,
+  watermark          = assets/watermark.png,
+  footer             = assets/footer.png,
+  watermark-opacity  = 0.07,
+  watermark-angle    = 30,
+  watermark-width    = 0.85\paperwidth,
+  header-logo-height = 0.55cm,
+  cover-logo-width   = 6.5cm,
+%
+  % --- Fixed Thai labels
+  chapter-name       = บทที่,
+  solution-title     = วิธีทำ,
+  answerkey-title    = เฉลยคำตอบ,
+  instructions-title = คำชี้แจง,
+  solution-title-suffix = (เฉลย),  % teacher cover = \title + space + this,
+                                    % unless main.tex sets \solutiontitle
+}
+
+% --- Brand palette (blue sampled from the logo/footer band) ----------
+\definecolor{pmblue}{HTML}{0353F6}     % primary: headings, MCQ circles
+\definecolor{pmgray}{HTML}{8A8F98}     % header separators
+
+% --- formulabox base colour (see pm-boxes.sty) -----------------------
+% Background, frame and title tab are derived from this one colour.
+% `gray` reproduces the original design (references/cu-ent_math_v0.pdf p.3) exactly.
+\colorlet{pmboxcolor}{gray}

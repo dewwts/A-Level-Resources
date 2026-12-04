@@ -1,0 +1,112 @@
+% =====================================================================
+%  pm-layout.sty  —  geometry, paragraphs, lists, cover page,
+%                    header (with page number), footer band, watermark
+% =====================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{pm-layout}[2026/10/17 v1.0.0 Pixelmath page layout]
+
+\RequirePackage[a4paper, margin=2.54cm,
+                headheight=1cm, headsep=0.6cm, footskip=1cm]{geometry}
+\RequirePackage{graphicx}
+\RequirePackage{tikz}
+\RequirePackage{fancyhdr}
+\RequirePackage{enumitem}
+\RequirePackage{needspace}
+\RequirePackage{ragged2e}
+
+% ----- Paragraphs and lists (tight, like the Word original) ---------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\raggedbottom
+\setlist{topsep=3pt, itemsep=2pt, parsep=2pt, partopsep=0pt, leftmargin=2em}
+
+% Ragged-right by default: justified Thai stretches interword glue badly
+% on short lines. Class option `justified` switches it back.
+\ifpm@justified
+  \XeTeXlinebreakskip=0pt plus 2pt minus 0.5pt
+\else
+  \setlength{\RaggedRightRightskip}{0pt plus 3em}
+  \AtBeginDocument{\RaggedRight}
+\fi
+
+% ----- Header: logo left, "title | part | หน้า X" right -------------
+\newcommand\pm@headsep{\enspace{\color{pmgray}|}\enspace}
+\newcommand\pm@headertext{%
+  \pm@headertitle
+  \ifx\pm@partlabel\@empty\else\pm@headsep\pm@partlabel\fi
+  \pm@headsep หน้า~\thepage}
+% \vcenter pins both sides to the same axis, whatever their heights.
+\newcommand\pm@headfoot{%
+  \fancyhf{}%
+  \renewcommand\headrulewidth{0pt}%
+  \renewcommand\footrulewidth{0pt}%
+  \fancyhead[L]{$\vcenter{\hbox{\includegraphics[height=\pm@head@logoheight]{\pm@logo}}}$}%
+  \fancyhead[R]{$\vcenter{\hbox{\small\pm@headertext}}$}}
+\pagestyle{fancy}
+\pm@headfoot
+\fancypagestyle{plain}{\pm@headfoot}   % chapter opening pages
+
+% ----- Footer band + watermark, drawn behind every content page -----
+% Uses the LaTeX kernel shipout hook (origin = top-left, y points down).
+\newif\ifpm@decorate
+\pm@decoratetrue
+\newcommand\pm@watermarknode{%
+  \tikz\node[inner sep=0pt, rotate=\pm@wm@angle, opacity=\pm@wm@opacity]
+    {\includegraphics[width=\pm@wm@width]{\pm@watermark}};}
+% pgf flushes the PDF resources a page needs (e.g. the watermark's opacity
+% state) in its own shipout/background hook (label `pgfrcs`, see
+% pgfutil-latex.def). Our code must run BEFORE that flush, otherwise the
+% opacity is only defined on the next page and the first decorated page
+% shows the watermark solid black.
+\DeclareHookRule{shipout/background}{pm-layout}{before}{pgfrcs}
+\AddToHook{shipout/background}[pm-layout]{%
+  \ifpm@decorate
+    \put(0.5\paperwidth,-0.5\paperheight){\makebox(0,0){\pm@watermarknode}}%
+    \put(0pt,-\paperheight){\includegraphics[width=\paperwidth]{\pm@footer}}%
+  \fi}
+
+% ----- Cover page ----------------------------------------------------
+% \begin{coverpage} ... \end{coverpage}: logo, \title and \subtitle are
+% centred; the body (usually an instructions block) sits at the bottom.
+% The cover has no header/footer/watermark and is not counted in the
+% page numbers ("หน้า 1/N" starts on the first content page).
+\NewDocumentEnvironment{coverpage}{}{%
+  \clearpage
+  \global\pm@decoratefalse
+  \pagenumbering{Alph}% distinct PDF page label, keeps hyperref anchors unique
+  \thispagestyle{empty}%
+  \vspace*{\fill}%
+  \begin{center}
+    \includegraphics[width=\pm@cover@logowidth]{\pm@logo}\par
+    \vspace{1.2cm}%
+    {\LARGE\bfseries\@title\par}%
+    \ifx\pm@subtitle\@empty\else
+      \vspace{0.4cm}{\large\pm@subtitle\par}%
+    \fi
+  \end{center}
+  \vspace*{\fill}%
+}{%
+  \clearpage
+  \global\pm@decoratetrue
+  \pagenumbering{arabic}%
+}
+\renewcommand\maketitle{\begin{coverpage}\end{coverpage}}
+
+% Contents pages are numbered i, ii, ...; arabic numbering restarts at 1
+% on the first page after them, so the real content starts at หน้า 1.
+\NewCommandCopy\pm@tableofcontents\tableofcontents
+\RenewDocumentCommand\tableofcontents{}{%
+  \clearpage\pagenumbering{roman}%
+  \pm@tableofcontents
+  \clearpage\pagenumbering{arabic}}
+
+% Numbered instruction list, normally placed inside coverpage.
+% Optional argument replaces the default heading (คำชี้แจง).
+\NewDocumentEnvironment{instructions}{O{\pm@instructionstitle}}{%
+  \par{\headingfont\large\color{pmblue}#1\par}\vspace{2pt}%
+  \begin{enumerate}[leftmargin=2em, itemsep=3pt]%
+}{%
+  \end{enumerate}%
+}
+
+\endinput
